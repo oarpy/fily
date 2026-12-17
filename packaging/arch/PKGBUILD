@@ -1,0 +1,42 @@
+# Maintainer: Adrian Rao
+pkgname=fily
+pkgver=0.7.12
+pkgrel=1
+pkgdesc='A small, fast, keyboard-friendly file manager'
+arch=('x86_64')
+url='https://github.com/oarpy/fily'
+license=('MIT')
+# The graphics libraries are loaded at run time, so they are listed by hand
+depends=('fontconfig' 'gcc-libs' 'glibc' 'libglvnd' 'libx11' 'libxcursor' 'libxi' 'libxkbcommon'
+         'libxkbcommon-x11' 'libxrandr' 'shared-mime-info' 'wayland' 'xdg-utils')
+optdepends=('7zip: 7z and RAR archives'
+            'ffmpeg: video thumbnails'
+            'gvfs: network locations (SMB, SFTP, FTP, WebDAV)'
+            'gvfs-mtp: phones and media players'
+            'gvfs-smb: Windows shares'
+            'libarchive: more archive formats through bsdtar'
+            'polkit: administrator mode'
+            'unrar: RAR5 archives'
+            'xdg-desktop-portal: Fily as the system file chooser')
+makedepends=('cargo' 'pkgconf')
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+# Refresh with `updpkgsums` once the tag is published
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  packaging/stage.sh "$pkgdir"
+}

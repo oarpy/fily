@@ -1,0 +1,13 @@
+/target
+AGENTS.md
+
+# Local tooling
+.agents/
+.omc/
+.codebase-memory/
+
+# Misc
+.direnv/
+.env
+*.log
+.DS_Store
