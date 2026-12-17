@@ -13,7 +13,7 @@ Fily targets Arch Linux only. A release has four parts: test, tag and publish, b
 
 ## 1. Test
 
-1. Start from a clean, up-to-date `master`. `git pull`, then `git status -sb` must show `## master...origin/master` with no `[ahead]` or `[behind]`. Release only what is committed and pushed.
+1. Start from a clean, up-to-date `trunk`. `git pull`, then `git status -sb` must show `## trunk...origin/trunk` with no `[ahead]` or `[behind]`. Release only what is committed and pushed.
 2. Run the whole test suite: `cargo test --locked`. All tests must pass.
    - `app::tests::rename_trash_restore_delete` sometimes fails while removing its temporary folder (`src/app.rs`, the last `remove_dir_all`) when the tests run in parallel. If it is the only failure, rerun it alone (`cargo test rename_trash_restore_delete`) and then the whole suite again. Any other failure blocks the release.
    - The `i18n` tests check every translation file (`src/i18n/<code>.json`): each must parse, cover every key in the sources, keep the `{}` holes, have enough plural forms, and contain no duplicate or unused entries.
@@ -31,8 +31,8 @@ Fily targets Arch Linux only. A release has four parts: test, tag and publish, b
    - `Cargo.lock`: the `version` line of the `fily` entry. Edit it by hand or let `cargo build --release` update it; `git diff Cargo.lock` must show only that one line.
    - `packaging/arch/PKGBUILD`: `pkgver`, with `pkgrel=1`.
 3. Check it builds the way CI does: `cargo build --release --locked`.
-4. Commit with `chore: release vX.Y.Z` and push `master`.
-5. Optional dry run, which builds and packages but publishes nothing: `gh workflow run release.yml --ref master`, then `gh run watch`.
+4. Commit with `chore: release vX.Y.Z` and push `trunk`.
+5. Optional dry run, which builds and packages but publishes nothing: `gh workflow run release.yml --ref trunk`, then `gh run watch`.
 6. Tag and push:
    ```sh
    git tag -a vX.Y.Z -m "Fily X.Y.Z"
@@ -52,7 +52,7 @@ Fily targets Arch Linux only. A release has four parts: test, tag and publish, b
 
 1. In `packaging/arch`, refresh the checksum of the new tag's source tarball: `updpkgsums` (from `pacman-contrib`).
 2. Build and check it in a clean chroot: `extra-x86_64-build` (from `devtools`), or `makepkg -sfc` for a quick local build. `namcap PKGBUILD` and `namcap fily-X.Y.Z-1-x86_64.pkg.tar.zst` must report no errors.
-3. Write `.SRCINFO` (`makepkg --printsrcinfo > .SRCINFO`), commit both files with `chore(arch): fily X.Y.Z` and push them to `master` and to the AUR repository.
+3. Write `.SRCINFO` (`makepkg --printsrcinfo > .SRCINFO`), commit both files with `chore(arch): fily X.Y.Z` and push them to `trunk` and to the AUR repository.
 
 ## 4. Update the Fily version in Flux
 
@@ -66,7 +66,7 @@ Flux's AUR packages bundle a pinned Fily release binary, so each release bumps i
 
 Also set `"fily"` in `install/requirements.json` to the new version. It is the minimum Fily that Flux's updater makes sure is installed, so without it existing installs keep the old Fily.
 
-Find any other pinned version with `grep -rn "<old version>" --exclude-dir=.git .`. Commit the PKGBUILDs with `chore(aur): bundle Fily X.Y.Z` and `requirements.json` with `chore(install): require Fily X.Y.Z` (Flux's own `AGENTS.md` asks for one-line conventional commits) and push `master`.
+Find any other pinned version with `grep -rn "<old version>" --exclude-dir=.git .`. Commit the PKGBUILDs with `chore(aur): bundle Fily X.Y.Z` and `requirements.json` with `chore(install): require Fily X.Y.Z` (Flux's own `AGENTS.md` asks for one-line conventional commits) and push `trunk`.
 
 ## Things that go wrong
 
