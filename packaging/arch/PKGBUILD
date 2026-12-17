@@ -21,8 +21,8 @@ optdepends=('7zip: 7z and RAR archives'
 makedepends=('cargo' 'pkgconf')
 options=('!lto')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-# Refresh with `updpkgsums` once the tag is published
-sha256sums=('SKIP')
+# Refresh with `updpkgsums` on every release
+sha256sums=('3e8219285fed15fb917997eeec1c6342812d8d690950397bc6702862d00b6a54')
 
 prepare() {
   cd "$pkgname-$pkgver"
